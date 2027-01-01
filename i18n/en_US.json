@@ -10,6 +10,8 @@
         "convertWordFormula": "Convert Word Formula to Markdown",
         "removeSuperscript": "Remove Superscript",
         "removeLinks": "Remove Links Keep Text",
+        "removeBold": "Remove Bold",
+        "removeItalic": "Remove Italic",
         "autoLink": "Auto Link Recognition",
         "preserveOfficeColors": "Preserve Office Rich Text Colors",
         "preserveOtherColors": "Preserve Other Rich Text Colors",
@@ -53,7 +55,9 @@
         "convertReference": "Convert Block Reference to Link",
         "punctuationProcessing": "Punctuation Processing",
         "imageProcessing": "Image Processing",
-        "fullWidthToHalfWidth": "Full-width to Half-width"
+        "fullWidthToHalfWidth": "Full-width to Half-width",
+        "removeBold": "Remove Bold",
+        "removeItalic": "Remove Italic"
     },
     "messages": {
         "firstLevelCopied": "First level items copied to clipboard",

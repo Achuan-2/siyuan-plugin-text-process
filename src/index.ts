@@ -33,6 +33,13 @@ import {
     WordMathConversionResult,
 } from "./utils/latex-converter";
 import { isOfficeHTML, readNativeOfficeMathHTML } from "./utils/office-clipboard";
+import {
+    stripBoldFromHtml,
+    stripBoldFromMarkdown,
+    stripInlineDataTypeFromSiyuanDom,
+    stripItalicFromHtml,
+    stripItalicFromMarkdown,
+} from "./utils/text-style-remover";
 
 const STORAGE_NAME = "config";
 const SETTINGS_NAME = "settings";
@@ -117,6 +124,8 @@ export default class PluginText extends Plugin {
             pptList: false,
             removeSuperscript: false,  // Add new option
             removeLinks: false, // Add new option
+            removeBold: false,
+            removeItalic: false,
             autoLink: false, // Add new option
             inlineLatex: false,  // Add inlineLatex here
             preserveOfficeColors: false, // 保留 Office 来源富文本颜色
@@ -874,6 +883,16 @@ export default class PluginText extends Plugin {
             html = html.replace(/<a[^>]*>(.*?)<\/a>/g, '$1'); // Remove HTML links
             checkChange((this.i18n.pasteOptions as any).removeLinks, ["text", "html"]);
         }
+        if (this.data[STORAGE_NAME].removeBold && !siyuan) {
+            text = stripBoldFromMarkdown(text);
+            html = stripBoldFromHtml(html);
+            checkChange((this.i18n.pasteOptions as any).removeBold, ["text", "html"]);
+        }
+        if (this.data[STORAGE_NAME].removeItalic && !siyuan) {
+            text = stripItalicFromMarkdown(text);
+            html = stripItalicFromHtml(html);
+            checkChange((this.i18n.pasteOptions as any).removeItalic, ["text", "html"]);
+        }
         if (this.data[STORAGE_NAME].autoLink) {
             const urlRegex = /(?<![\[\(])(https?:\/\/[^\s\u4e00-\u9fa5<">]+)(?![\]\)])/g;
             text = text.replace(urlRegex, '[$1]($1)');
@@ -1302,6 +1321,20 @@ export default class PluginText extends Plugin {
             label: this.i18n.pasteOptions.removeLinks,
             click: (detail, event) => {
                 this.toggleOption("removeLinks", detail);
+            }
+        });
+        menu.addItem({
+            icon: this.data[STORAGE_NAME].removeBold ? "iconSelect" : "iconClose",
+            label: (this.i18n.pasteOptions as any).removeBold,
+            click: (detail) => {
+                this.toggleOption("removeBold", detail);
+            }
+        });
+        menu.addItem({
+            icon: this.data[STORAGE_NAME].removeItalic ? "iconSelect" : "iconClose",
+            label: (this.i18n.pasteOptions as any).removeItalic,
+            click: (detail) => {
+                this.toggleOption("removeItalic", detail);
             }
         });
         menu.addItem({
@@ -1911,6 +1944,48 @@ export default class PluginText extends Plugin {
                     }
                 } catch (e) {
                     console.error('Error removing links:', e);
+                }
+            }
+        });
+        menuItems.push({
+            label: (this.i18n.blockOperations as any).removeBold,
+            click: async () => {
+                let protyle = detail.protyle;
+                try {
+                    for (const block of detail.blockElements) {
+                        const blockId = block.dataset.nodeId;
+                        const blockHTML = block.outerHTML;
+                        if (blockHTML) {
+                            const updatedContent = stripInlineDataTypeFromSiyuanDom(blockHTML, "strong");
+                            if (updatedContent !== blockHTML) {
+                                await updateBlock('dom', updatedContent, blockId);
+                                protyle.getInstance().updateTransaction(blockId, updatedContent, blockHTML);
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error removing bold:', e);
+                }
+            }
+        });
+        menuItems.push({
+            label: (this.i18n.blockOperations as any).removeItalic,
+            click: async () => {
+                let protyle = detail.protyle;
+                try {
+                    for (const block of detail.blockElements) {
+                        const blockId = block.dataset.nodeId;
+                        const blockHTML = block.outerHTML;
+                        if (blockHTML) {
+                            const updatedContent = stripInlineDataTypeFromSiyuanDom(blockHTML, "em");
+                            if (updatedContent !== blockHTML) {
+                                await updateBlock('dom', updatedContent, blockId);
+                                protyle.getInstance().updateTransaction(blockId, updatedContent, blockHTML);
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error removing italic:', e);
                 }
             }
         });
